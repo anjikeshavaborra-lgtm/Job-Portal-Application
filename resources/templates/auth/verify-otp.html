@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP - Job Portal</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" th:href="@{/css/custom-styles.css}">
+</head>
+<body class="bg-light">
+
+<!-- Navigation Bar -->
+<div th:replace="~{common/navbar :: navbar}"></div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-body p-4">
+                    <div class="text-center mb-4">
+                        <div class="bg-primary bg-opacity-10 rounded-circle d-inline-flex p-3 mb-3">
+                            <i class="bi bi-shield-check text-primary" style="font-size: 3rem;"></i>
+                        </div>
+                        <h2 class="fw-bold">Verify Your Email</h2>
+                        <p class="text-muted">
+                            We've sent a 6-digit verification code to<br>
+                            <strong th:text="${email}">your-email@example.com</strong>
+                        </p>
+                    </div>
+
+                    <!-- Error Message -->
+                    <div th:if="${error}" class="alert alert-danger" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                        <span th:text="${error}">Error message</span>
+                    </div>
+
+                    <!-- Success Message -->
+                    <div th:if="${success}" class="alert alert-success" role="alert">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <span th:text="${success}">Success message</span>
+                    </div>
+
+                    <!-- OTP Verification Form -->
+                    <form th:action="@{/auth/verify-otp}" method="post" th:object="${otpForm}">
+                        <!-- Hidden Fields -->
+                        <input type="hidden" th:field="*{tokenId}" th:value="${tokenId}">
+                        <input type="hidden" th:field="*{userId}" th:value="${userId}">
+                        
+                        <!-- OTP Code Input -->
+                        <div class="mb-4">
+                            <label for="otpCode" class="form-label fw-bold">
+                                <i class="bi bi-key-fill me-1"></i>
+                                Enter OTP Code
+                            </label>
+                            <input type="text" 
+                                   class="form-control form-control-lg text-center" 
+                                   id="otpCode" 
+                                   th:field="*{otpCode}"
+                                   placeholder="000000"
+                                   maxlength="6"
+                                   pattern="[0-9]{6}"
+                                   required
+                                   autofocus
+                                   style="letter-spacing: 0.5rem; font-size: 1.5rem; font-weight: bold;">
+                            <div class="form-text text-center">
+                                <i class="bi bi-info-circle me-1"></i>
+                                Enter the 6-digit code from your email
+                            </div>
+                            <div th:if="${#fields.hasErrors('otpCode')}" class="invalid-feedback d-block">
+                                <span th:errors="*{otpCode}"></span>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <div class="d-grid mb-3">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle-fill me-2"></i>
+                                Verify Email
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Resend OTP -->
+                    <div class="text-center mt-4">
+                        <p class="text-muted mb-2">
+                            <i class="bi bi-clock me-1"></i>
+                            Didn't receive the code?
+                        </p>
+                        <a th:href="@{/auth/resend-otp(email=${email})}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-arrow-clockwise me-1"></i>
+                            Resend Code
+                        </a>
+                    </div>
+
+                    <!-- Help Text -->
+                    <div class="alert alert-info mt-4" role="alert">
+                        <i class="bi bi-lightbulb-fill me-2"></i>
+                        <strong>Tips:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>Check your spam/junk folder if you don't see the email</li>
+                            <li>The code expires in 10 minutes</li>
+                            <li>You have 3 attempts to enter the correct code</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Back to Register -->
+            <div class="text-center mt-3">
+                <a th:href="@{/auth/register}" class="text-decoration-none">
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Registration
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark text-white py-4 mt-5">
+    <div class="container text-center">
+        <p class="mb-0">&copy; 2026 Job Portal. All rights reserved.</p>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Auto-format OTP input -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const otpInput = document.getElementById('otpCode');
+        
+        // Only allow numbers
+        otpInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+        
+        // Auto-submit when 6 digits entered
+        otpInput.addEventListener('input', function(e) {
+            if (this.value.length === 6) {
+                // Optional: Auto-submit the form
+                // this.form.submit();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>

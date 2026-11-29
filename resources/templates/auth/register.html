@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Job Portal</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+</head>
+<body class="bg-light">
+
+<!-- Back to Home Button -->
+<div class="position-absolute top-0 start-0 m-3">
+    <a th:href="@{/}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back to Home
+    </a>
+</div>
+
+<div class="container d-flex justify-content-center align-items-center min-vh-100">
+    <div class="card shadow-sm" style="width: 100%; max-width: 480px;">
+        <div class="card-body p-4">
+            <h2 class="card-title mb-4 text-center">Create Account</h2>
+
+            <div th:if="${param.registered}" class="alert alert-success" role="alert">
+                Registration successful! You can now log in.
+            </div>
+
+            <form th:action="@{/auth/register}" th:object="${registrationForm}" method="post" novalidate>
+
+                <div class="mb-3">
+                    <label for="fullName" class="form-label">Full Name</label>
+                    <input type="text" id="fullName" th:field="*{fullName}"
+                           class="form-control" th:classappend="${#fields.hasErrors('fullName')} ? 'is-invalid'"
+                           placeholder="Jane Doe">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email address</label>
+                    <input type="email" id="email" th:field="*{email}"
+                           class="form-control" th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"
+                           placeholder="you@example.com">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" th:field="*{password}"
+                           class="form-control" th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'"
+                           placeholder="At least 8 characters">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="role" class="form-label">Role</label>
+                    <select id="role" th:field="*{role}"
+                            class="form-select" th:classappend="${#fields.hasErrors('role')} ? 'is-invalid'">
+                        <option value="">-- Select a role --</option>
+                        <option value="STUDENT">Student</option>
+                        <option value="EMPLOYER">Employer</option>
+                        <option value="ADMIN">Admin</option>
+                    </select>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('role')}" th:errors="*{role}"></div>
+                </div>
+
+                <button type="submit" class="btn btn-primary w-100">Register</button>
+            </form>
+
+            <p class="text-center mt-3 mb-0">
+                Already have an account? <a th:href="@{/auth/login}">Log in</a>
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>
